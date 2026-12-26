@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dateOf, dayText, monthOf, shiftMonth, suggestedDay } from '../src/lib/dates.js';
+import { readView, writeView } from '../src/lib/view.js';
 import { parseAmount, sum } from '../src/lib/money.js';
 import {
   budgetsOf,
@@ -214,4 +215,12 @@ test('the sample has six months, each with its own data', () => {
     assert.equal(summary.budgets.length, 6);
     assert.ok(summary.spent > 2000);
   }
+});
+
+test('the address keeps the month, the category and what was already there', () => {
+  const href = writeView('https://app.test/?exemplo=', { month: DEC, budgetId: 'a' });
+  assert.equal(href, 'https://app.test/?exemplo=&mes=2026-12&categoria=a');
+  assert.deepEqual(readView(new URL(href).search), { month: DEC, budgetId: 'a' });
+  assert.equal(writeView(href, { month: JAN }), 'https://app.test/?exemplo=&mes=2027-01');
+  assert.deepEqual(readView('?mes=2026-13'), { month: undefined, budgetId: undefined });
 });

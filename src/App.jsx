@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BudgetDialog } from './components/BudgetDialog.jsx';
 import { Categories } from './components/Categories.jsx';
 import { ExpenseDialog } from './components/ExpenseDialog.jsx';
@@ -8,7 +8,8 @@ import { MonthPicker } from './components/MonthPicker.jsx';
 import { Summary } from './components/Summary.jsx';
 import { Toast } from './components/Toast.jsx';
 import { BudgetsProvider, useBudgets } from './state/BudgetsContext.jsx';
-import { reducer } from './state/budgets.js';
+import { readView, writeView } from './lib/view.js';
+import { budgetsOf, reducer } from './state/budgets.js';
 import { sampleState } from './state/sample.js';
 import { useLanguage } from './text/LanguageContext.jsx';
 
@@ -40,10 +41,14 @@ function Page({ isSample, onSample }) {
   // { kind: 'expense' | 'budget', item?, budgetId? }
   const [dialog, setDialog] = useState(null);
   const [toast, setToast] = useState(null);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(() => readView(location.search).budgetId);
 
-  const selectedId = state.budgets.some(({ id }) => id === selected) ? selected : null;
+  const selectedId = budgetsOf(state).some(({ id }) => id === selected) ? selected : null;
   const isEmpty = !isSample && state.expenses.length === 0 && state.budgets.every((budget) => budget.isDefault);
+
+  useEffect(() => {
+    history.replaceState(null, '', writeView(location.href, { month: state.filterDate, budgetId: selectedId }));
+  }, [state.filterDate, selectedId]);
 
   function goTo(month) {
     setSelected(null);
@@ -100,6 +105,7 @@ function Page({ isSample, onSample }) {
             <History onMonth={goTo} />
           </div>
           <Expenses
+            key={`${state.filterDate.year}-${state.filterDate.month}-${selectedId}`}
             selected={selectedId}
             onShowAll={() => setSelected(null)}
             onEdit={(item) => setDialog({ kind: 'expense', item })}

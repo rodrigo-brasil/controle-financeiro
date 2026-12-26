@@ -1,9 +1,12 @@
+import { useEffect, useRef, useState } from 'react';
 import { dateOf } from '../lib/dates.js';
 import { sum } from '../lib/money.js';
 import { expensesOf } from '../state/budgets.js';
 import { useBudgets } from '../state/BudgetsContext.jsx';
 import { useLanguage } from '../text/LanguageContext.jsx';
 import { colorOf } from './colors.js';
+
+const SHOWN = 10;
 
 export function Expenses({ selected, onShowAll, onEdit }) {
   const { state } = useBudgets();
@@ -16,6 +19,23 @@ export function Expenses({ selected, onShowAll, onEdit }) {
     if (days.at(-1)?.date !== expense.date) days.push({ date: expense.date, items: [] });
     days.at(-1).items.push(expense);
   }
+
+  // Whole days only, so the total of a day always matches its expenses.
+  const [showsAll, setShowsAll] = useState(false);
+  let count = 0;
+  const firstDays = days.filter(({ items }) => {
+    const fits = count < SHOWN;
+    if (fits) count += items.length;
+    return fits;
+  });
+  const hidden = expenses.length - count;
+  const shownDays = showsAll ? days : firstDays;
+
+  // The button leaves the screen, so the focus goes to what it revealed.
+  const firstRevealed = useRef(null);
+  useEffect(() => {
+    if (showsAll) firstRevealed.current?.focus({ preventScroll: true });
+  }, [showsAll]);
 
   return (
     <section className="card" aria-labelledby="expenses-title">
@@ -38,8 +58,8 @@ export function Expenses({ selected, onShowAll, onEdit }) {
         </div>
       )}
 
-      {days.map(({ date, items }) => (
-        <div className="day" key={date}>
+      {shownDays.map(({ date, items }, index) => (
+        <div className="day" key={date} ref={index === firstDays.length ? firstRevealed : undefined} tabIndex={-1}>
           <h3>
             {day(dateOf(date))}
             {items.length > 1 && <span>{money(sum(items.map(({ amount }) => amount)))}</span>}
@@ -64,6 +84,11 @@ export function Expenses({ selected, onShowAll, onEdit }) {
           </ul>
         </div>
       ))}
+      {hidden > 0 && !showsAll && (
+        <button type="button" className="button" onClick={() => setShowsAll(true)}>
+          {text.showMore(hidden)}
+        </button>
+      )}
     </section>
   );
 }

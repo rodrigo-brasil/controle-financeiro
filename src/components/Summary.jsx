@@ -62,10 +62,7 @@ export function Summary({ onNewExpense }) {
         <dl>
           <div>
             <dt>{text.spent}</dt>
-            <dd>
-              {money(spent)}
-              {planned > 0 && <small> {text.ofPlanned(percent(spent / planned))}</small>}
-            </dd>
+            <dd>{money(spent)}</dd>
           </div>
           <div>
             <dt>{text.planned}</dt>

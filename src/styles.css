@@ -420,11 +420,6 @@ p.note {
   font-size: 1.125rem;
   font-weight: 600;
 }
-.summary small {
-  color: var(--muted);
-  font-size: 0.9375rem;
-  font-weight: 400;
-}
 
 /* Lists */
 .columns {
@@ -566,6 +561,14 @@ p.note {
 }
 .day ul {
   margin: 4px -12px 0;
+}
+/* The first of the days that were hidden */
+.day:focus {
+  outline: none;
+}
+.card > .button {
+  width: 100%;
+  margin-top: 18px;
 }
 .expense {
   display: flex;
