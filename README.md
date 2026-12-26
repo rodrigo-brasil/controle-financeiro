@@ -1,41 +1,40 @@
 # Controle de despesas
-![GitHub repo size](https://img.shields.io/github/repo-size/iuricode/README-template?style=for-the-badge)
 
-<img src="src/assets/preview.png" alt="preview do projeto">
+Planeje um valor por categoria, lance as despesas e veja quanto sobra no mês.
 
-<h4 align="center"><a href="https://controle-financeiro-taupe.vercel.app/">Clique para visitar o projeto</a></h4>
+**[Abrir o app](https://controle-financeiro-taupe.vercel.app/)** · **[Ver com dados de exemplo](https://controle-financeiro-taupe.vercel.app/?exemplo)**
 
-> Um aplicativo CRUD no React é algo com o qual a maioria dos iniciantes luta, então nesse projeto criei um aplicativo CRUD simples construído em torno do orçamento e despesas. Este é um projeto divertido, pois abrange muitos conceitos React de nível intermediário e iniciante que se juntam para criar um projeto complexo.
+![Tela do app: quanto sobra no mês, barra de gastos por categoria, categorias e despesas](docs/preview.webp)
 
-## 💼 Tecnologias utilizadas
-Para o desenvolvimento deste site utilizei as seguintes tecnologias:
+## O que faz
 
-- HTML;
-- JavaScript;
-- React
-- Custom hooks
-- Context api
-- Prop drilling 
-- Uuid
-- React-bootstrap
----
+- Mostra quanto sobra no mês e em que categoria o dinheiro foi gasto.
+- Avisa quando uma categoria ou o mês passa do planejado.
+- Cria, edita e apaga categorias e despesas, com opção de desfazer ao apagar.
+- Copia as categorias do mês anterior.
+- Compara o gasto e o planejado dos últimos seis meses.
+- Funciona em português e inglês, no claro e no escuro, no celular e só com o teclado.
 
-### Ajustes e melhorias
+Os dados ficam no `localStorage` do navegador. Nada é enviado para um servidor.
 
-O projeto ainda está em desenvolvimento e as próximas atualizações serão voltadas nas seguintes tarefas:
+## Como foi feito
 
-- [x] Divisão do orçamento por mês
-- [ ] Usar reducer no Context api
-- [ ] Adicionar gráficos
+React com Context API e `useReducer`, Vite e CSS puro.
 
-## 📫 Contribuindo
+| Pasta | O que tem |
+| --- | --- |
+| `src/state` | regras do app em funções puras, dados salvos e dados de exemplo |
+| `src/components` | as partes da tela |
+| `src/lib` | dinheiro (somas em centavos) e datas (sem erro de fuso) |
+| `src/text` | textos em português e inglês |
 
-Para contribuir, siga estas etapas:
+As cores das categorias foram checadas para daltonismo, e cada cor aparece sempre com o nome.
 
-1. Bifurque este repositório.
-2. Crie um branch: `git checkout -b <nome_branch>`.
-3. Faça suas alterações e confirme-as: `git commit -m '<mensagem_commit>'`
-4. Envie para o branch original: `git push origin <nome_do_projeto> / <local>`
-5. Crie a solicitação de pull.
+## Rodar
 
-Como alternativa, consulte a documentação do GitHub em [como criar uma solicitação pull](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests/creating-a-pull-request).
+```bash
+npm install
+npm run dev     # desenvolvimento
+npm test        # testes das regras
+npm run build   # versão final em dist/
+```
